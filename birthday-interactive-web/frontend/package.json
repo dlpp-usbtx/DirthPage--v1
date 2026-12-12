@@ -1,0 +1,19 @@
+{
+  "name": "birthday-interactive-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Trang web chúc mừng sinh nhật tương tác: xác thực thông tin, mở thư bằng cử chỉ tay và gửi điều ước.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.3",
+    "gsap": "^3.12.5"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b1e" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Hộp thư điều ước · Admin</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/form.css" />
+  </head>
+  <body class="page page--admin">
+    <div class="sky" aria-hidden="true">
+      <div class="sky__aurora sky__aurora--a"></div>
+      <div class="sky__aurora sky__aurora--b"></div>
+      <div class="sky__stars" id="star-field"></div>
+      <div class="sky__vignette"></div>
+    </div>
+
+    <main class="admin">
+      <header class="admin__head">
+        <div>
+          <p class="eyebrow eyebrow--warm">Hộp thư bí mật</p>
+          <h1 class="admin__title">Những điều ước đã gửi</h1>
+          <p class="admin__sub">Chỉ hiển thị cho người giữ mã quản trị.</p>
+        </div>
+        <div class="admin__actions">
+          <button class="btn btn--ghost btn--sm" id="refresh-btn" type="button" hidden>Làm mới</button>
+          <button class="btn btn--ghost btn--sm" id="logout-btn" type="button" hidden>Đổi mã</button>
+          <a class="btn btn--ghost btn--sm" href="/index.html">Về trang chủ</a>
+        </div>
+      </header>
+
+      <section class="admin__gate form-card" id="admin-gate">
+        <h2 class="form-card__title">Nhập mã quản trị</h2>
+        <p class="form-card__sub">
+          Mã này nằm trong biến môi trường <code>ADMIN_SECRET_KEY</code> của backend.
+        </p>
+        <div class="form-alert" id="admin-alert" role="alert" hidden></div>
+        <form id="admin-form" autocomplete="off">
+          <div class="field" data-field="secret_key">
+            <label class="field__label" for="secret_key">Mã quản trị</label>
+            <input
+              class="field__input"
+              id="secret_key"
+              name="secret_key"
+              type="password"
+              placeholder="••••••••••"
+              required
+            />
+            <p class="field__error" id="err-secret_key" role="alert"></p>
+          </div>
+          <button class="btn btn--primary btn--wide" type="submit" id="admin-submit">
+            <span class="btn__label">Mở hộp thư</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+      </section>
+
+      <section class="admin__results" id="admin-results" hidden>
+        <div class="admin__stats">
+          <div class="stat">
+            <span class="stat__value" id="wish-total">0</span>
+            <span class="stat__label">điều ước</span>
+          </div>
+          <div class="stat">
+            <span class="stat__value" id="wish-latest">—</span>
+            <span class="stat__label">lần gửi gần nhất</span>
+          </div>
+        </div>
+
+        <div class="wish-list" id="wish-list"></div>
+
+        <div class="admin__empty" id="admin-empty" hidden>
+          <p class="admin__empty-icon">✉</p>
+          <p>Chưa có điều ước nào. Hãy quay lại sau khi người nhận mở thư nhé.</p>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script type="module">
+      import { getAdminWishes, ApiError } from "/src/js/api.js";
+
+      const STORAGE_KEY = "birthday.admin.key";
+      const gate = document.getElementById("admin-gate");
+      const form = document.getElementById("admin-form");
+      const alertBox = document.getElementById("admin-alert");
+      const errorSlot = document.getElementById("err-secret_key");
+      const secretInput = document.getElementById("secret_key");
+      const submitBtn = document.getElementById("admin-submit");
+      const results = document.getElementById("admin-results");
+      const list = document.getElementById("wish-list");
+      const empty = document.getElementById("admin-empty");
+      const totalEl = document.getElementById("wish-total");
+      const latestEl = document.getElementById("wish-latest");
+      const refreshBtn = document.getElementById("refresh-btn");
+      const logoutBtn = document.getElementById("logout-btn");
+      const toastEl = document.getElementById("toast");
+
+      let secretKey = sessionStorage.getItem(STORAGE_KEY) || "";
+
+      const dateFormatter = new Intl.DateTimeFormat("vi-VN", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+
+      function formatDate(value) {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.hidden = false;
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => {
+          toastEl.hidden = true;
+        }, 3200);
+      }
+
+      function setLoading(isLoading) {
+        submitBtn.classList.toggle("is-loading", isLoading);
+        submitBtn.disabled = isLoading;
+      }
+
+      function setAlert(message) {
+        alertBox.textContent = message || "";
+        alertBox.hidden = !message;
+      }
+
+      function renderWishes(data) {
+        totalEl.textContent = data.total;
+        latestEl.textContent = data.wishes.length ? formatDate(data.wishes[0].created_at) : "—";
+        list.innerHTML = "";
+        empty.hidden = data.wishes.length !== 0;
+
+        data.wishes.forEach((wish, index) => {
+          const card = document.createElement("article");
+          card.className = "wish-card";
+          card.style.setProperty("--i", String(index));
+
+          const meta = document.createElement("header");
+          meta.className = "wish-card__meta";
+
+          const name = document.createElement("span");
+          name.className = "wish-card__name";
+          name.textContent = wish.nickname
+            ? `${wish.nickname} · ${wish.full_name}`
+            : wish.full_name;
+
+          const time = document.createElement("time");
+          time.className = "wish-card__time";
+          time.dateTime = wish.created_at;
+          time.textContent = formatDate(wish.created_at);
+
+          const content = document.createElement("p");
+          content.className = "wish-card__content";
+          content.textContent = wish.wish_content;
+
+          const badge = document.createElement("span");
+          badge.className = "wish-card__badge";
+          badge.textContent = `#${wish.id}`;
+
+          meta.append(name, time);
+          card.append(meta, content, badge);
+          list.append(card);
+        });
+      }
+
+      async function loadWishes(key, { silent = false } = {}) {
+        setLoading(true);
+        setAlert("");
+        try {
+          const data = await getAdminWishes(key);
+          secretKey = key;
+          sessionStorage.setItem(STORAGE_KEY, key);
+          gate.hidden = true;
+          results.hidden = false;
+          refreshBtn.hidden = false;
+          logoutBtn.hidden = false;
+          renderWishes(data);
+          if (silent) showToast("Đã cập nhật danh sách điều ước");
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 401) {
+            sessionStorage.removeItem(STORAGE_KEY);
+            secretKey = "";
+            results.hidden = true;
+            gate.hidden = false;
+            errorSlot.textContent = "Mã quản trị chưa đúng, thử lại nhé.";
+            secretInput.classList.add("input-error");
+            secretInput.focus();
+            return;
+          }
+          setAlert(error.message || "Không tải được danh sách điều ước.");
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const value = secretInput.value.trim();
+        errorSlot.textContent = "";
+        secretInput.classList.remove("input-error");
+        if (!value) {
+          errorSlot.textContent = "Bạn chưa nhập mã quản trị.";
+          secretInput.classList.add("input-error");
+          secretInput.focus();
+          return;
+        }
+        loadWishes(value);
+      });
+
+      refreshBtn.addEventListener("click", () => {
+        if (secretKey) loadWishes(secretKey, { silent: true });
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        secretKey = "";
+        sessionStorage.removeItem(STORAGE_KEY);
+        results.hidden = true;
+        refreshBtn.hidden = true;
+        logoutBtn.hidden = true;
+        gate.hidden = false;
+        secretInput.value = "";
+        secretInput.focus();
+      });
+
+      // Trang trí bầu trời
+      const stars = document.getElementById("star-field");
+      if (stars) {
+        const fragment = document.createDocumentFragment();
+        for (let index = 0; index < 70; index += 1) {
+          const star = document.createElement("span");
+          star.className = "star";
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.setProperty("--size", `${1 + Math.random() * 2.2}px`);
+          star.style.setProperty("--delay", `${Math.random() * 6}s`);
+          star.style.setProperty("--duration", `${3 + Math.random() * 4}s`);
+          fragment.append(star);
+        }
+        stars.append(fragment);
+      }
+
+      if (secretKey) {
+        loadWishes(secretKey, { silent: true });
+      } else {
+        secretInput.focus();
+      }
+    </script>
+  </body>
+</html>

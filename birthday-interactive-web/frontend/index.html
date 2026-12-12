@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b1e" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Một món quà sinh nhật nhỏ đang chờ bạn mở. Hãy trả lời đúng vài câu hỏi thân quen nhé." />
+    <title>Một món quà đang chờ bạn · Birthday</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/form.css" />
+  </head>
+  <body class="page page--gate">
+    <div class="sky" aria-hidden="true">
+      <div class="sky__aurora sky__aurora--a"></div>
+      <div class="sky__aurora sky__aurora--b"></div>
+      <div class="sky__stars" id="star-field"></div>
+      <div class="sky__vignette"></div>
+    </div>
+
+    <main class="gate">
+      <section class="gate__intro">
+        <p class="eyebrow">A little surprise · 12.12</p>
+        <h1 class="gate__title">
+          Có một món quà<br />
+          <span class="gate__title-accent">đang đợi bạn</span>
+        </h1>
+        <p class="gate__lede">
+          Mình đã giấu một điều nhỏ xíu vào đây. Nhưng trước khi mở, bạn phải chứng minh
+          rằng bạn chính là người mình đang nghĩ tới — bằng vài câu hỏi thân quen thôi.
+        </p>
+
+        <div class="gate__art" aria-hidden="true">
+          <div class="gate__art-glow"></div>
+          <svg class="hero-envelope" viewBox="0 0 420 320" width="420" height="320" fill="none">
+            <defs>
+              <linearGradient id="env-front" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fdf3e3" />
+                <stop offset="100%" stop-color="#efdcc3" />
+              </linearGradient>
+              <linearGradient id="env-flap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fffaf0" />
+                <stop offset="100%" stop-color="#f3e3cc" />
+              </linearGradient>
+              <linearGradient id="env-letter" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#f7f0ff" />
+              </linearGradient>
+              <radialGradient id="env-wax" cx="35%" cy="30%" r="80%">
+                <stop offset="0%" stop-color="#ff9aa8" />
+                <stop offset="60%" stop-color="#e2586f" />
+                <stop offset="100%" stop-color="#a92c48" />
+              </radialGradient>
+              <filter id="env-shadow" x="-25%" y="-25%" width="150%" height="160%">
+                <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#050716" flood-opacity="0.55" />
+              </filter>
+            </defs>
+
+            <g filter="url(#env-shadow)">
+              <path d="M60 132 L210 66 L360 132 L360 258 L60 258 Z" fill="url(#env-front)" />
+              <path d="M60 132 L210 66 L360 132 L360 258 L60 258 Z" stroke="#d8c4a8" stroke-width="2" />
+              <path d="M60 132 L210 200 L360 132 L360 146 L210 214 L60 146 Z" fill="#f9edda" stroke="#e2cfb4" stroke-width="2" />
+              <g transform="translate(210 205) rotate(-6)">
+                <rect x="-96" y="-62" width="192" height="124" rx="8" fill="url(#env-letter)" stroke="#e0d2f0" />
+                <g stroke="#cbb9e6" stroke-width="3" stroke-linecap="round">
+                  <line x1="-74" y1="-34" x2="58" y2="-34" />
+                  <line x1="-74" y1="-16" x2="74" y2="-16" />
+                  <line x1="-74" y1="2" x2="34" y2="2" />
+                </g>
+                <text x="0" y="38" text-anchor="middle" font-family="'Great Vibes', cursive" font-size="30" fill="#b45a6d">for you</text>
+              </g>
+              <path d="M60 132 L210 66 L360 132 L210 206 Z" fill="url(#env-flap)" opacity="0.98" />
+              <path d="M60 132 L210 66 L360 132 L296 164 L210 202 L124 164 Z" fill="#fdf6ea" />
+              <circle cx="210" cy="186" r="30" fill="url(#env-wax)" />
+              <path d="M210 172 c6 8 12 9 12 17 a12 12 0 0 1 -24 0 c0 -8 6 -9 12 -17 z" fill="#ffd9df" opacity="0.9" />
+            </g>
+
+            <g class="hero-envelope__sparkles" fill="#ffe6ac">
+              <path d="M96 84 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 z" />
+              <path d="M338 70 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8 z" opacity="0.8" />
+              <path d="M382 196 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" opacity="0.65" />
+            </g>
+          </svg>
+          <span class="gate__art-chip">Chỉ mở được bằng đúng thông tin</span>
+        </div>
+      </section>
+
+      <section class="gate__panel">
+        <div class="form-card">
+          <header class="form-card__head">
+            <p class="eyebrow eyebrow--warm">Xác thực người nhận</p>
+            <h2 class="form-card__title">Bạn là ai nhỉ?</h2>
+            <p class="form-card__sub">Điền đúng 4 thông tin dưới đây để mở lá thư.</p>
+          </header>
+
+          <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+          <form id="verify-form" novalidate autocomplete="off" aria-describedby="form-note">
+            <div class="field" data-field="full_name">
+              <label class="field__label" for="full_name">
+                Họ và tên <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                class="field__input"
+                id="full_name"
+                name="full_name"
+                type="text"
+                placeholder="Nguyễn Văn A"
+                autocomplete="name"
+                aria-describedby="hint-full_name err-full_name"
+                required
+              />
+              <p class="field__hint" id="hint-full_name">Viết đúng như trên giấy khai sinh nhé.</p>
+              <p class="field__error" id="err-full_name" role="alert"></p>
+            </div>
+
+            <div class="field" data-field="birth_date">
+              <label class="field__label" for="birth_date">
+                Ngày sinh <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                class="field__input"
+                id="birth_date"
+                name="birth_date"
+                type="text"
+                inputmode="numeric"
+                placeholder="DD/MM/YYYY"
+                autocomplete="bday"
+                aria-describedby="hint-birth_date err-birth_date"
+                required
+              />
+              <p class="field__hint" id="hint-birth_date">Ví dụ: 20/10/2000</p>
+              <p class="field__error" id="err-birth_date" role="alert"></p>
+            </div>
+
+            <div class="field" data-field="nickname">
+              <label class="field__label" for="nickname">
+                Biệt danh <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                class="field__input"
+                id="nickname"
+                name="nickname"
+                type="text"
+                placeholder="Bé Mỡ"
+                aria-describedby="hint-nickname err-nickname"
+                required
+              />
+              <p class="field__hint" id="hint-nickname">Cái tên mà mình hay gọi bạn ấy.</p>
+              <p class="field__error" id="err-nickname" role="alert"></p>
+            </div>
+
+            <div class="field" data-field="secret_word">
+              <label class="field__label" for="secret_word">
+                Từ khoá bí mật <span class="field__req" aria-hidden="true">*</span>
+              </label>
+              <input
+                class="field__input"
+                id="secret_word"
+                name="secret_word"
+                type="text"
+                placeholder="Một nơi, một món ăn, một kỷ niệm…"
+                aria-describedby="hint-secret_word err-secret_word"
+                required
+              />
+              <p class="field__hint" id="hint-secret_word">Chỉ hai người mình biết thôi.</p>
+              <p class="field__error" id="err-secret_word" role="alert"></p>
+            </div>
+
+            <button class="btn btn--primary btn--wide" id="verify-submit" type="submit">
+              <span class="btn__label">Mở món quà</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+
+            <p class="form-note" id="form-note">
+              Sai 1–2 thông tin vẫn được, mình sẽ nhắc nhẹ thôi.
+            </p>
+          </form>
+        </div>
+
+        <p class="gate__privacy">Không lưu mật khẩu. Phiên mở quà chỉ tồn tại trong tab này.</p>
+      </section>
+    </main>
+
+    <footer class="gate__footer">
+      <span>Made with ♥ và một chút code</span>
+      <a href="/admin.html" class="gate__admin-link">Xem điều ước đã gửi</a>
+    </footer>
+
+    <noscript>
+      <p class="noscript">Trang này cần JavaScript để chạy hiệu ứng. Hãy bật JavaScript nhé!</p>
+    </noscript>
+
+    <script type="module" src="/src/js/auth.js"></script>
+  </body>
+</html>

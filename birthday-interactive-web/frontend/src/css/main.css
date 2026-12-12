@@ -1,0 +1,1062 @@
+/* =========================================================
+   main.css — Design tokens, nền trời, nút, camera, modal, admin
+   ========================================================= */
+
+:root {
+  --night-950: #04060f;
+  --night-900: #070b1e;
+  --night-800: #0b1130;
+  --night-700: #131c44;
+
+  --gold-200: #fff3d2;
+  --gold-300: #ffe6ac;
+  --gold-400: #f7cf7d;
+  --gold-500: #e9b25c;
+
+  --rose-300: #ffc6d8;
+  --rose-400: #ff9ab8;
+  --rose-500: #ec6f95;
+
+  --lilac-300: #d5c6ff;
+  --lilac-400: #a88bff;
+
+  --cream: #fff9f0;
+  --ink: #2a1830;
+  --text: #ece8ff;
+  --muted: rgba(236, 232, 255, 0.66);
+  --line: rgba(255, 255, 255, 0.14);
+  --glass: rgba(17, 23, 52, 0.58);
+
+  --font-sans: "Quicksand", "Segoe UI", system-ui, sans-serif;
+  --font-serif: "Playfair Display", "Times New Roman", serif;
+  --font-script: "Great Vibes", "Segoe Script", cursive;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+
+  --shadow-soft: 0 24px 60px -28px rgba(0, 0, 0, 0.8);
+  --shadow-deep: 0 44px 120px -40px rgba(0, 0, 0, 0.95);
+  --glow-gold: 0 0 40px rgba(247, 207, 125, 0.28);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--night-950);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: var(--gold-300);
+  text-decoration-color: rgba(255, 230, 172, 0.4);
+  text-underline-offset: 4px;
+}
+
+::selection {
+  background: rgba(255, 154, 184, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------
+   Nền trời đêm
+   --------------------------------------------------------- */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 95% at 50% -12%, #1d2a60 0%, #0c1332 44%, #04060f 100%),
+    var(--night-950);
+}
+
+.sky--celebration {
+  background:
+    radial-gradient(110% 80% at 50% -8%, #26326f 0%, #101a45 42%, #050817 100%),
+    var(--night-950);
+}
+
+.sky__aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  animation: aurora-drift 22s var(--ease-soft) infinite alternate;
+}
+
+.sky__aurora--a {
+  width: 46vw;
+  height: 46vw;
+  min-width: 320px;
+  min-height: 320px;
+  left: -8%;
+  top: -12%;
+  background: radial-gradient(circle at 40% 40%, rgba(168, 139, 255, 0.55), transparent 68%);
+}
+
+.sky__aurora--b {
+  width: 52vw;
+  height: 52vw;
+  min-width: 340px;
+  min-height: 340px;
+  right: -14%;
+  top: 6%;
+  background: radial-gradient(circle at 55% 45%, rgba(236, 111, 149, 0.42), transparent 68%);
+  animation-delay: -6s;
+  animation-duration: 27s;
+}
+
+.sky__aurora--c {
+  width: 40vw;
+  height: 40vw;
+  min-width: 280px;
+  min-height: 280px;
+  left: 30%;
+  bottom: -22%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 203, 126, 0.32), transparent 70%);
+  animation-delay: -12s;
+  animation-duration: 31s;
+}
+
+.sky__stars {
+  position: absolute;
+  inset: 0;
+}
+
+.star {
+  position: absolute;
+  width: var(--size, 2px);
+  height: var(--size, 2px);
+  border-radius: 50%;
+  background: #fff6db;
+  opacity: 0.75;
+  box-shadow: 0 0 8px rgba(255, 243, 210, 0.85);
+  animation: twinkle var(--duration, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.sky__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 45%, transparent 40%, rgba(2, 4, 12, 0.55) 100%),
+    linear-gradient(to bottom, rgba(4, 6, 15, 0.15), rgba(4, 6, 15, 0.55));
+}
+
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vw, 3vh, 0) scale(1.14);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.25);
+  }
+}
+
+/* ---------------------------------------------------------
+   Typography phụ trợ
+   --------------------------------------------------------- */
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--lilac-300);
+}
+
+.eyebrow--warm {
+  color: var(--gold-400);
+}
+
+/* ---------------------------------------------------------
+   Buttons
+   --------------------------------------------------------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.7rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  background: linear-gradient(135deg, var(--gold-300), var(--gold-500) 55%, #f0a272);
+  box-shadow:
+    0 18px 34px -18px rgba(233, 178, 92, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  transition:
+    transform 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out),
+    filter 0.25s var(--ease-out),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 22px 42px -18px rgba(233, 178, 92, 0.95),
+    0 0 0 1px rgba(255, 243, 210, 0.35) inset;
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+.btn--ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--text);
+  box-shadow: none;
+  backdrop-filter: blur(8px);
+}
+
+.btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 230, 172, 0.55);
+  box-shadow: 0 0 24px rgba(255, 230, 172, 0.16);
+  filter: none;
+}
+
+.btn--ink {
+  background: linear-gradient(145deg, #3a2244, #22112b);
+  color: var(--cream);
+  box-shadow:
+    0 16px 30px -18px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.btn--ink:hover {
+  filter: brightness(1.15);
+}
+
+.btn--sm {
+  padding: 0.55rem 1.05rem;
+  font-size: 0.8rem;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.btn__spinner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(42, 24, 48, 0.25);
+  border-top-color: var(--ink);
+  opacity: 0;
+  animation: spin 0.7s linear infinite;
+}
+
+.btn.is-loading .btn__label {
+  opacity: 0;
+}
+
+.btn.is-loading .btn__spinner {
+  opacity: 1;
+}
+
+.btn.is-loading {
+  pointer-events: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------
+   Toast & modal
+   --------------------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1.2rem, 4vh, 2.5rem);
+  z-index: 90;
+  transform: translateX(-50%) translateY(12px);
+  padding: 0.8rem 1.4rem;
+  border-radius: 999px;
+  background: rgba(12, 17, 40, 0.92);
+  border: 1px solid rgba(255, 230, 172, 0.35);
+  color: var(--gold-200);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(14px);
+  animation: toast-in 0.35s var(--ease-out) forwards;
+  max-width: min(90vw, 460px);
+  text-align: center;
+}
+
+@keyframes toast-in {
+  to {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.modal[hidden] {
+  display: none;
+}
+
+.modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 5, 14, 0.82);
+  backdrop-filter: blur(8px);
+  animation: fade-in 0.3s ease;
+}
+
+.modal__dialog {
+  position: relative;
+  width: min(720px, 92vw);
+  max-height: 88dvh;
+  padding: 1rem 1rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, #fdf6ea, #f1e3d2);
+  box-shadow: var(--shadow-deep);
+  transform-origin: center;
+  animation: modal-in 0.45s var(--ease-out);
+  overflow: auto;
+}
+
+.modal__img {
+  display: block;
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #1b1226;
+}
+
+.modal__caption {
+  margin: 0.85rem 0 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.02rem;
+  color: #5a4150;
+  text-align: center;
+}
+
+.modal__close {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.65rem;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #4a3341;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s var(--ease-out), background 0.2s ease;
+}
+
+.modal__close:hover {
+  transform: rotate(90deg);
+  background: #fff;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(18px);
+  }
+}
+
+/* ---------------------------------------------------------
+   Trang chúc mừng — bố cục chung
+   --------------------------------------------------------- */
+.page--celebration {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: clamp(1.1rem, 3vw, 2.4rem) clamp(1rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
+  position: relative;
+}
+
+.celebration-head {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  animation: rise-in 0.9s var(--ease-out) both;
+}
+
+.birthday-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: 0.01em;
+}
+
+.birthday-title__line {
+  display: block;
+  font-size: clamp(2.6rem, 7.6vw, 6rem);
+  color: var(--gold-200);
+  text-shadow:
+    0 0 12px rgba(255, 230, 172, 0.55),
+    0 0 40px rgba(247, 207, 125, 0.35),
+    0 0 90px rgba(236, 111, 149, 0.28);
+  animation: neon-breathe 4.5s ease-in-out infinite;
+}
+
+.birthday-title__line--script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(3.6rem, 11vw, 8.5rem);
+  line-height: 0.95;
+  color: #fff6e9;
+  text-shadow:
+    0 0 14px rgba(255, 240, 210, 0.85),
+    0 0 48px rgba(255, 178, 195, 0.55),
+    0 0 110px rgba(168, 139, 255, 0.45);
+  margin-top: -0.06em;
+}
+
+.birthday-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0.9rem 0 0;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.birthday-name #celebrant-name {
+  font-family: var(--font-script);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  color: var(--rose-300);
+  text-shadow: 0 0 26px rgba(255, 154, 184, 0.4);
+}
+
+.birthday-name__dash {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.birthday-name__note {
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(213, 198, 255, 0.75);
+}
+
+.stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(500px, 60vh, 640px);
+  padding-block: 0.5rem 2.5rem;
+}
+
+@keyframes neon-breathe {
+  0%,
+  100% {
+    opacity: 0.92;
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.12);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ---------------------------------------------------------
+   Camera nhận diện cử chỉ
+   --------------------------------------------------------- */
+.camera {
+  position: fixed;
+  right: clamp(0.9rem, 2.4vw, 2rem);
+  bottom: clamp(0.9rem, 2.4vw, 2rem);
+  z-index: 40;
+  width: min(238px, 42vw);
+  padding: 0.55rem 0.55rem 0.4rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 13, 30, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  animation: rise-in 1s 0.4s var(--ease-out) both;
+  transition:
+    opacity 0.55s var(--ease-out),
+    visibility 0.55s var(--ease-out);
+}
+
+.camera.is-done {
+  animation: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.camera__frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 14px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #16203f, #060a18);
+}
+
+.camera__frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scaleX(-1);
+  transition: opacity 0.6s ease;
+}
+
+.camera.is-live video {
+  opacity: 0.92;
+}
+
+.camera__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+.camera__mask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(236, 232, 255, 0.6);
+  background: radial-gradient(circle at 50% 45%, rgba(22, 32, 63, 0.9), rgba(6, 10, 24, 0.95));
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.camera__mask-icon {
+  font-size: 1.4rem;
+  filter: grayscale(0.4);
+  opacity: 0.8;
+}
+
+.camera.is-live .camera__mask {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.camera__ring {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 46px;
+  height: 46px;
+  transform: rotate(-90deg);
+  opacity: 0;
+  visibility: hidden;
+  filter: drop-shadow(0 0 8px rgba(255, 230, 172, 0.35));
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.camera.is-live .camera__ring {
+  opacity: 1;
+  visibility: visible;
+}
+
+.camera__ring circle {
+  fill: none;
+  stroke-width: 5;
+}
+
+.camera__ring-track {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.camera__ring-value {
+  stroke: var(--gold-400);
+  stroke-linecap: round;
+  stroke-dasharray: 169.65;
+  stroke-dashoffset: 169.65;
+  transition: stroke-dashoffset 0.08s linear;
+}
+
+.camera__caption {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  padding: 0.28rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: rgba(255, 249, 240, 0.9);
+  background: rgba(5, 8, 18, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+.camera__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.35rem 0.15rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.camera__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f0a272;
+  box-shadow: 0 0 10px rgba(240, 162, 114, 0.9);
+  flex: none;
+}
+
+.camera.is-live .camera__dot {
+  background: #7df0b0;
+  box-shadow: 0 0 10px rgba(125, 240, 176, 0.9);
+}
+
+.camera.is-error .camera__dot {
+  background: var(--rose-400);
+  box-shadow: 0 0 10px rgba(255, 154, 184, 0.9);
+}
+
+/* ---------------------------------------------------------
+   Nút bật nhạc
+   --------------------------------------------------------- */
+.sound-toggle {
+  position: fixed;
+  left: clamp(0.9rem, 2.4vw, 2rem);
+  bottom: clamp(0.9rem, 2.4vw, 2rem);
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 13, 30, 0.68);
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px);
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.sound-toggle__text {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .sound-toggle {
+    width: auto;
+    height: auto;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+  }
+
+  .sound-toggle__text {
+    display: inline;
+  }
+}
+
+.sound-toggle:hover {
+  color: var(--gold-200);
+  border-color: rgba(255, 230, 172, 0.4);
+}
+
+.sound-toggle[aria-pressed="true"] {
+  color: var(--gold-200);
+  border-color: rgba(255, 230, 172, 0.55);
+  background: rgba(255, 230, 172, 0.12);
+}
+
+.sound-toggle__icon {
+  font-size: 1rem;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-toggle__icon {
+  animation: sound-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes sound-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+/* ---------------------------------------------------------
+   Trang admin
+   --------------------------------------------------------- */
+.page--admin {
+  padding: clamp(1.2rem, 3vw, 2.6rem);
+}
+
+.admin {
+  position: relative;
+  z-index: 2;
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  padding-block: 0.5rem 3.5rem;
+}
+
+.admin__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  animation: rise-in 0.7s var(--ease-out) both;
+}
+
+.admin__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 4.4vw, 3rem);
+  line-height: 1.1;
+  color: var(--gold-200);
+  text-shadow: 0 0 40px rgba(255, 230, 172, 0.2);
+}
+
+.admin__sub {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.admin__actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.admin__gate {
+  margin-top: clamp(1.5rem, 4vw, 2.8rem);
+  max-width: 460px;
+  margin-inline: auto;
+}
+
+.admin__results {
+  margin-top: clamp(1.5rem, 4vw, 2.6rem);
+}
+
+.admin__results[hidden],
+.admin__gate[hidden],
+.admin__empty[hidden] {
+  display: none;
+}
+
+.admin__stats {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.4rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.9rem 1.4rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(10px);
+  min-width: 150px;
+}
+
+.stat__value {
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--gold-200);
+}
+
+.stat__label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wish-list {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+}
+
+.wish-card {
+  position: relative;
+  padding: 1.4rem 1.4rem 1.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02)),
+    rgba(9, 13, 30, 0.55);
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(14px);
+  animation: rise-in 0.6s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 0.06s);
+  overflow: hidden;
+}
+
+.wish-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--gold-300), var(--rose-400));
+  opacity: 0.75;
+}
+
+.wish-card__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.wish-card__name {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--gold-200);
+}
+
+.wish-card__time {
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.wish-card__content {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: rgba(255, 250, 243, 0.88);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.wish-card__badge {
+  position: absolute;
+  top: 0.7rem;
+  right: 1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.26);
+}
+
+.admin__empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.admin__empty-icon {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------
+   Khác
+   --------------------------------------------------------- */
+.noscript {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 100;
+  padding: 1rem;
+  border-radius: 14px;
+  background: #2a1830;
+  color: #fff;
+  text-align: center;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------
+   Responsive
+   --------------------------------------------------------- */
+@media (max-width: 720px) {
+  .camera {
+    width: min(184px, 46vw);
+    right: 0.7rem;
+    bottom: 0.7rem;
+    padding: 0.4rem 0.4rem 0.25rem;
+  }
+
+  .camera__caption {
+    font-size: 0.56rem;
+    bottom: 0.35rem;
+  }
+
+  .sound-toggle {
+    left: 0.7rem;
+    bottom: 0.7rem;
+    font-size: 0.62rem;
+  }
+
+  .stage {
+    min-height: auto;
+    padding-block: 0.5rem 2rem;
+  }
+
+  .page--celebration {
+    padding-bottom: 6rem;
+  }
+
+  .admin__head {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

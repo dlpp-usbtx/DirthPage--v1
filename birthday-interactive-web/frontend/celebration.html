@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b1e" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="description" content="Happy Birthday! Xòe bàn tay trước camera để mở lá thư và nhận ba món quà nhỏ." />
+    <title>Happy Birthday · Món quà đã mở</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/main.css" />
+    <link rel="stylesheet" href="/src/css/letter.css" />
+  </head>
+  <body class="page page--celebration">
+    <div class="sky sky--celebration" aria-hidden="true">
+      <div class="sky__aurora sky__aurora--a"></div>
+      <div class="sky__aurora sky__aurora--b"></div>
+      <div class="sky__aurora sky__aurora--c"></div>
+      <div class="sky__stars" id="star-field"></div>
+      <div class="balloons" id="balloons"></div>
+      <div class="sky__vignette"></div>
+    </div>
+
+    <div class="sparkle-layer" id="sparkle-layer" aria-hidden="true"></div>
+
+    <header class="celebration-head">
+      <p class="eyebrow eyebrow--warm">Hôm nay là một ngày rất đặc biệt</p>
+      <h1 class="birthday-title">
+        <span class="birthday-title__line">Happy</span>
+        <span class="birthday-title__line birthday-title__line--script">Birthday</span>
+      </h1>
+      <p class="birthday-name">
+        <span id="celebrant-name">bạn</span>
+        <span class="birthday-name__dash">—</span>
+        <span class="birthday-name__note">tuổi mới thật dịu dàng</span>
+      </p>
+    </header>
+
+    <main class="stage" id="stage">
+      <section class="envelope-wrap" id="envelope-wrap" aria-label="Phong bì chứa món quà">
+        <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Mở lá thư chứa món quà">
+          <div class="envelope__shadow"></div>
+          <div class="envelope__back"></div>
+          <div class="envelope__letter">
+            <span class="envelope__letter-mark">✦</span>
+            <span class="envelope__letter-text">with love</span>
+          </div>
+          <div class="envelope__front">
+            <span class="envelope__fold envelope__fold--left"></span>
+            <span class="envelope__fold envelope__fold--right"></span>
+            <span class="envelope__fold envelope__fold--bottom"></span>
+            <span class="envelope__monogram">mở thư</span>
+          </div>
+          <div class="envelope__flap" id="env-flap">
+            <span class="envelope__seal" id="env-seal">♥</span>
+          </div>
+          <div class="envelope__shine" aria-hidden="true"></div>
+        </div>
+
+        <div class="gesture">
+          <p class="gesture__hint" id="gesture-hint">
+            Đưa bàn tay lên trước camera và xòe rộng để mở thư
+          </p>
+          <div class="gesture__progress" aria-hidden="true">
+            <span class="gesture__bar" id="gesture-bar"></span>
+          </div>
+          <div class="gesture__actions">
+            <button class="btn btn--ghost" id="open-letter-btn" type="button">
+              Mở thư ngay
+            </button>
+            <span class="gesture__status" id="gesture-status" role="status" aria-live="polite">
+              Đang kết nối camera…
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="gifts" id="gifts" aria-hidden="true" aria-label="Ba món quà trong lá thư">
+        <article class="gift gift--photo" id="gift-photo">
+          <button class="polaroid" id="polaroid-btn" type="button" aria-label="Phóng to ảnh kỷ niệm">
+            <span class="polaroid__tape" aria-hidden="true"></span>
+            <span class="polaroid__frame">
+              <img
+                class="polaroid__img"
+                id="polaroid-img"
+                src="/src/assets/images/photo-01.svg"
+                alt="Ảnh kỷ niệm của hai người dưới ánh đèn lồng"
+              />
+            </span>
+            <span class="polaroid__caption" id="polaroid-caption">Một kỷ niệm mình rất thích</span>
+            <span class="polaroid__zoom">Bấm để xem lớn</span>
+          </button>
+          <span class="gift__label">01 · Tấm ảnh kỷ niệm</span>
+        </article>
+
+        <article class="gift gift--card" id="gift-card">
+          <div class="greeting" id="greeting-card" tabindex="0">
+            <span class="greeting__ornament greeting__ornament--tl" aria-hidden="true">❦</span>
+            <span class="greeting__ornament greeting__ornament--br" aria-hidden="true">❦</span>
+            <p class="greeting__to" id="card-to">Gửi bạn,</p>
+            <div class="greeting__body" id="card-body"></div>
+            <p class="greeting__sign" id="card-signature">— Người gửi món quà này</p>
+          </div>
+          <span class="gift__label">02 · Tấm thiệp chúc mừng</span>
+        </article>
+
+        <article class="gift gift--wish" id="gift-wish">
+          <div class="paper" id="wish-paper">
+            <div class="paper__head">
+              <div>
+                <p class="paper__kicker">Điều ước tuổi mới</p>
+                <p class="paper__title">Viết xuống, rồi thả cho cú trắng mang đi</p>
+              </div>
+              <span class="paper__badge" id="wish-badge">Chưa gửi</span>
+            </div>
+
+            <label class="sr-only" for="wish-input">Viết điều ước của bạn</label>
+            <textarea
+              class="paper__input"
+              id="wish-input"
+              rows="7"
+              maxlength="2000"
+              placeholder="Tuổi mới, mình ước…"
+            ></textarea>
+
+            <div class="paper__foot">
+              <span class="paper__count"><span id="wish-count">0</span>/2000</span>
+              <button class="btn btn--ink" id="wish-send" type="button">Gửi điều ước</button>
+            </div>
+
+            <div class="paper__sent" id="wish-sent" hidden>
+              <span class="paper__sent-time" id="wish-sent-time"></span>
+              <button class="paper__again" id="wish-again" type="button">Viết thêm điều ước khác</button>
+            </div>
+
+            <div class="paper__stamp" id="wish-stamp" aria-hidden="true">
+              <span>Đã niêm phong</span>
+              <span class="paper__stamp-sub">và gửi theo cánh cú trắng</span>
+            </div>
+          </div>
+          <span class="gift__label">03 · Giấy viết điều ước</span>
+        </article>
+      </section>
+    </main>
+
+    <aside class="camera" id="camera-panel" aria-label="Camera nhận diện cử chỉ tay">
+      <div class="camera__frame">
+        <video id="camera-video" playsinline muted></video>
+        <canvas id="camera-overlay" class="camera__overlay"></canvas>
+        <div class="camera__mask" id="camera-off">
+          <span class="camera__mask-icon">✋</span>
+          <span>Camera chưa bật</span>
+        </div>
+        <svg class="camera__ring" viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="camera__ring-track" cx="32" cy="32" r="27"></circle>
+          <circle class="camera__ring-value" id="progress-circle" cx="32" cy="32" r="27"></circle>
+        </svg>
+        <span class="camera__caption" id="camera-caption">Xòe bàn tay · giữ 1.5 giây</span>
+      </div>
+      <div class="camera__meta">
+        <span class="camera__dot" id="camera-dot"></span>
+        <span id="camera-label">Đang kết nối camera…</span>
+      </div>
+    </aside>
+
+    <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" title="Bật nhạc nền">
+      <span class="sound-toggle__icon" aria-hidden="true">♪</span>
+      <span class="sound-toggle__text">Nhạc nền</span>
+    </button>
+
+    <div class="modal" id="photo-modal" hidden>
+      <div class="modal__backdrop" data-close-modal></div>
+      <div class="modal__dialog" role="dialog" aria-modal="true" aria-label="Ảnh kỷ niệm phóng to">
+        <button class="modal__close" id="modal-close" type="button" aria-label="Đóng">×</button>
+        <img class="modal__img" id="modal-img" src="/src/assets/images/photo-01.svg" alt="Ảnh kỷ niệm phóng to" />
+        <p class="modal__caption" id="modal-caption"></p>
+      </div>
+    </div>
+
+    <div class="fly-layer" id="fly-layer" aria-hidden="true"></div>
+    <img class="owl" id="owl" src="/src/assets/images/owl.svg" alt="" aria-hidden="true" />
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <noscript>
+      <p class="noscript">Trang này cần JavaScript để chạy hiệu ứng. Hãy bật JavaScript nhé!</p>
+    </noscript>
+
+    <script type="module" src="/src/js/animation.js"></script>
+  </body>
+</html>
