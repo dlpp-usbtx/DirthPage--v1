@@ -39,8 +39,11 @@ function messageFromPayload(payload, fallback) {
   return fallback;
 }
 
-async function request(path, { method = 'GET', body, token, timeout = 15000 } = {}) {
-  const headers = { Accept: 'application/json' };
+async function request(
+  path,
+  { method = 'GET', body, token, timeout = 15000, responseType = 'json' } = {},
+) {
+  const headers = { Accept: responseType === 'blob' ? 'image/*' : 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers['X-Access-Token'] = token;
 
@@ -69,7 +72,9 @@ async function request(path, { method = 'GET', body, token, timeout = 15000 } = 
 
   let payload = null;
   const contentType = response.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
+  if (responseType === 'blob' && response.ok) {
+    payload = await response.blob();
+  } else if (contentType.includes('application/json')) {
     try {
       payload = await response.json();
     } catch {
@@ -132,6 +137,10 @@ export function verifyIdentity(payload) {
 
 export function getMe(token = getToken()) {
   return request('/api/me', { token });
+}
+
+export function getMePhoto(token = getToken()) {
+  return request('/api/me/photo', { token, responseType: 'blob' });
 }
 
 export function sendWish(content, token = getToken()) {

@@ -1,7 +1,9 @@
 """Entry point: FastAPI server cho ứng dụng chúc mừng sinh nhật tương tác."""
 
 import hmac
+import mimetypes
 import os
+import re
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -10,7 +12,7 @@ from typing import Annotated
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
@@ -32,6 +34,9 @@ import crud  # noqa: E402
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST", BASE_DIR.parent / "frontend" / "dist"))
 ADMIN_SECRET_KEY = os.getenv("ADMIN_SECRET_KEY", "doi-mat-khau-nay")
+PHOTO_ALLOWED_DIR = os.getenv("PHOTO_ALLOWED_DIR")
+LOCAL_PHOTO_URL = "/api/me/photo"
+WINDOWS_ABSOLUTE_PATH = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\)")
 
 DEMO_USER = {
     "full_name": "Nguyễn Văn A",
@@ -154,6 +159,60 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+def is_local_photo_path(photo_url: str | None) -> bool:
+    if not photo_url:
+        return False
+    if WINDOWS_ABSOLUTE_PATH.match(photo_url):
+        return True
+    if not PHOTO_ALLOWED_DIR or not os.path.isabs(photo_url):
+        return False
+    try:
+        Path(photo_url).resolve().relative_to(Path(PHOTO_ALLOWED_DIR).expanduser().resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def resolve_local_photo_path(photo_url: str) -> Path:
+    if not PHOTO_ALLOWED_DIR:
+        raise HTTPException(
+            status_code=503,
+            detail="Chưa cấu hình PHOTO_ALLOWED_DIR trong backend/.env.",
+        )
+
+    allowed_dir = Path(PHOTO_ALLOWED_DIR).expanduser().resolve()
+    if not allowed_dir.is_dir():
+        raise HTTPException(status_code=500, detail="PHOTO_ALLOWED_DIR không phải thư mục tồn tại.")
+
+    path = Path(photo_url).expanduser()
+    if not path.is_absolute():
+        raise HTTPException(
+            status_code=404,
+            detail="Đường dẫn ảnh không tồn tại trên máy đang chạy backend.",
+        )
+
+    try:
+        resolved_path = path.resolve(strict=True)
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail="Không tìm thấy file ảnh trên backend.") from error
+
+    try:
+        resolved_path.relative_to(allowed_dir)
+    except ValueError as error:
+        raise HTTPException(
+            status_code=403,
+            detail="Ảnh nằm ngoài thư mục PHOTO_ALLOWED_DIR được cho phép.",
+        ) from error
+
+    if not resolved_path.is_file():
+        raise HTTPException(status_code=404, detail="Đường dẫn ảnh không trỏ tới file.")
+
+    media_type, _ = mimetypes.guess_type(str(resolved_path))
+    if not media_type or not media_type.startswith("image/") or media_type == "image/svg+xml":
+        raise HTTPException(status_code=415, detail="Định dạng ảnh này không được hỗ trợ.")
+    return resolved_path
+
+
 @app.post("/api/verify", response_model=VerifyResponse)
 def verify(payload: VerifyRequest, request: Request, db: Session = Depends(get_db)) -> VerifyResponse:
     _check_rate_limit(request)
@@ -170,10 +229,33 @@ def me(user_id: int = Depends(get_current_user_id), db: Session = Depends(get_db
         user_id=user.id,
         display_name=user.display_name,
         full_name=user.full_name,
-        photo_url=user.photo_url,
+        photo_url=LOCAL_PHOTO_URL if is_local_photo_path(user.photo_url) else user.photo_url,
         photo_caption=user.photo_caption,
         card_message=user.card_message,
         card_signature=user.card_signature,
+    )
+
+
+@app.get("/api/me/photo")
+def me_photo(
+    user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    user = db.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy người nhận.")
+    if not is_local_photo_path(user.photo_url):
+        raise HTTPException(status_code=404, detail="Người nhận chưa có ảnh lưu trên backend.")
+
+    photo_path = resolve_local_photo_path(user.photo_url)
+    media_type, _ = mimetypes.guess_type(str(photo_path))
+    return FileResponse(
+        photo_path,
+        media_type=media_type,
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
     )
 
 

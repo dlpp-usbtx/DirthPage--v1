@@ -204,6 +204,45 @@ python seed.py --add --name "Trần Bảo Ngọc" --birth 15/08/2002 \
     --photo-caption "Một ngày đáng nhớ"
   ```
 
+#### Dùng ảnh lưu trên máy chạy backend
+
+Đường dẫn tuyệt đối trên máy không thể được tải trực tiếp bởi trình duyệt. Để dùng
+ảnh local, backend sẽ gửi ảnh qua endpoint có token xác thực, nhưng chỉ khi ảnh nằm
+trong thư mục được cho phép:
+
+1. Tạo một thư mục riêng cho ảnh, ví dụ `D:\BirthdayPhotos`, rồi sao chép ảnh vào đó.
+2. Thêm vào `backend/.env` (dùng dấu `/` trong đường dẫn Windows):
+
+   ```dotenv
+   PHOTO_ALLOWED_DIR=D:/BirthdayPhotos
+   ```
+
+3. Lưu đường dẫn tuyệt đối của ảnh vào `photo_url`, ví dụ:
+
+   ```bash
+   cd backend
+   python seed.py --edit 1 --photo "D:/BirthdayPhotos/anh-sinh-nhat.jpg"
+   ```
+
+   Hoặc sửa trực tiếp bằng SQL:
+
+   ```sql
+   UPDATE users
+   SET photo_url = 'D:/BirthdayPhotos/anh-sinh-nhat.jpg',
+       photo_caption = 'Một ngày đáng nhớ'
+   WHERE id = 1;
+   ```
+
+4. Khởi động lại backend. Trình duyệt cần mở trang qua backend/Vite proxy và có
+   phiên đã xác thực; không mở file ảnh trực tiếp.
+
+Chỉ các file ảnh phổ biến như JPEG, PNG, GIF, WebP và BMP được phục vụ; SVG bị
+từ chối. Backend từ chối đường dẫn nằm ngoài `PHOTO_ALLOWED_DIR`. Khi deploy lên
+máy chủ hoặc Docker, đường dẫn trên máy cá nhân như `D:\BirthdayPhotos` không tồn
+tại ở đó: hãy đưa ảnh vào volume/thư mục được mount trên máy chủ, đặt
+`PHOTO_ALLOWED_DIR` tương ứng và cập nhật `photo_url` thành đường dẫn bên trong
+máy chủ. Không dùng thư mục ảnh cá nhân chung làm vùng cho phép.
+
 - `--photo` nhận URL tuyệt đối hoặc đường dẫn tĩnh. Với ảnh riêng, đặt file vào
   `frontend/public/images/anh.jpg` và lưu URL `/images/anh.jpg`; Vite sẽ giữ
   nguyên đường dẫn này khi build. Ảnh mẫu trong `frontend/src/assets` được

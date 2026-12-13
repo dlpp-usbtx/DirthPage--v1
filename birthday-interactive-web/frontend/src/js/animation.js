@@ -12,6 +12,7 @@ import samplePhotoUrl from '../assets/images/photo-01.svg?url';
 import {
   clearSession,
   getMe,
+  getMePhoto,
   getToken,
   sendWish,
   ApiError,
@@ -259,6 +260,45 @@ function celebrateBurst(origin = { y: 0.62 }) {
 
 /* ------------------------------ Hồ sơ người nhận ------------------------------ */
 
+let localPhotoObjectUrl = null;
+
+function setPhotoSource(source, displayName) {
+  if (polaroidImg) {
+    polaroidImg.src = source;
+    polaroidImg.alt = `Ảnh kỷ niệm của ${displayName}`;
+    polaroidImg.hidden = false;
+  }
+  if (polaroidFrame) polaroidFrame.hidden = false;
+  if (modalImg) modalImg.src = source;
+  if (polaroidBtn) polaroidBtn.disabled = false;
+}
+
+function clearPhotoSource() {
+  polaroidImg?.removeAttribute('src');
+  if (polaroidImg) polaroidImg.hidden = true;
+  if (polaroidFrame) polaroidFrame.hidden = true;
+  modalImg?.removeAttribute('src');
+  if (polaroidBtn) polaroidBtn.disabled = true;
+}
+
+async function loadLocalPhoto(displayName) {
+  try {
+    const blob = await getMePhoto();
+    const source = URL.createObjectURL(blob);
+    if (localPhotoObjectUrl) URL.revokeObjectURL(localPhotoObjectUrl);
+    localPhotoObjectUrl = source;
+    setPhotoSource(source, displayName);
+  } catch (error) {
+    clearPhotoSource();
+    if (error instanceof ApiError && error.status === 401 && !PREVIEW) {
+      clearSession();
+      window.location.replace('/index.html');
+      return;
+    }
+    showToast(error.message || 'Không thể tải ảnh từ đường dẫn lưu trong database.');
+  }
+}
+
 function fillProfile(profile) {
   const displayName = profile.display_name || profile.full_name || 'bạn';
   if (nameEl) nameEl.textContent = displayName;
@@ -271,21 +311,14 @@ function fillProfile(profile) {
   }
 
   if (profile.photo_url) {
-    const source = resolveAsset(profile.photo_url);
-    if (polaroidImg) {
-      polaroidImg.src = source;
-      polaroidImg.alt = `Ảnh kỷ niệm của ${displayName}`;
-      polaroidImg.hidden = false;
+    if (profile.photo_url === '/api/me/photo') {
+      if (polaroidBtn) polaroidBtn.disabled = true;
+      loadLocalPhoto(displayName);
+    } else {
+      setPhotoSource(resolveAsset(profile.photo_url), displayName);
     }
-    if (polaroidFrame) polaroidFrame.hidden = false;
-    if (modalImg) modalImg.src = source;
-    if (polaroidBtn) polaroidBtn.disabled = false;
   } else {
-    polaroidImg?.removeAttribute('src');
-    if (polaroidImg) polaroidImg.hidden = true;
-    if (polaroidFrame) polaroidFrame.hidden = true;
-    modalImg?.removeAttribute('src');
-    if (polaroidBtn) polaroidBtn.disabled = true;
+    clearPhotoSource();
   }
 
   const caption = profile.photo_caption || '';
@@ -919,4 +952,5 @@ boot();
 window.addEventListener('pagehide', () => {
   tracker?.stop();
   sounds.bgm.pause();
+  if (localPhotoObjectUrl) URL.revokeObjectURL(localPhotoObjectUrl);
 });
