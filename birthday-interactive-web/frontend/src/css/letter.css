@@ -307,21 +307,21 @@
 }
 
 /* Vị trí đã được hạ thấp xuống để cắm sâu vào phong bì & không che chữ trên */
-.gift--photo {
+.gift--wish {
   top: -12%;
   left: 11%;
   z-index: 1;
   --tilt: -14deg;
 }
 
-.gift--card {
+.gift--photo {
   top: -18%;
   left: 23%;
   z-index: 2;
   --tilt: -2deg;
 }
 
-.gift--wish {
+.gift--card {
   top: -20%;
   left: 36%;
   width: 52%;

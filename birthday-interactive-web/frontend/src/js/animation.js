@@ -88,10 +88,10 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 const PREVIEW = new URLSearchParams(window.location.search).has('preview');
 
 const DEFAULT_CARD_MESSAGE =
-  'Cảm ơn cậu vì đã xuất hiện trong những ngày bình thường nhất, và biến chúng ' +
-  'thành những ngày mình muốn nhớ mãi.\n\n' +
-  'Chúc cậu tuổi mới thật nhiều sức khoẻ, thật nhiều niềm vui, và luôn có một ' +
-  'người ở đây để cùng cậu đi tiếp.';
+  'Cảm ơn bà vì đã xuất hiện trong những năm tháng thanh xuân của tui và biến ' +
+  'khoảng thời gian đại học trở nên đáng nhớ.\n\n' +
+  'Chúc bà tuổi mới thật nhiều sức khoẻ, thật nhiều niềm vui, và luôn hạnh ' +
+  'phúc trên quãng đường sắp tới.';
 
 /* ------------------------------ Tiện ích ------------------------------ */
 
@@ -426,6 +426,8 @@ function openEnvelope(reason = 'button') {
 openBtn?.addEventListener('click', () => openEnvelope('fallback'));
 envelope?.addEventListener('click', () => openEnvelope('envelope'));
 envelope?.addEventListener('keydown', (event) => {
+  if (event.target !== envelope) return;
+
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault();
     openEnvelope('keyboard');
@@ -471,11 +473,17 @@ function closeExpandedGift() {
 
 giftItems.forEach((gift) => {
   gift.addEventListener('click', (event) => {
-    if (event.target.closest('.gift__close')) {
+    const target = event.target;
+
+    if (target instanceof Element && target.closest('.gift__close')) {
       closeExpandedGift();
       return;
     }
+
+    const clickedWishInput = target === wishInput;
     expandGift(gift);
+
+    if (clickedWishInput) wishInput?.focus();
   });
   gift.addEventListener('keydown', (event) => {
     if (event.target !== gift || !['Enter', ' '].includes(event.key)) return;
@@ -629,6 +637,7 @@ function unsealWish() {
   if (wishSend) {
     wishSend.hidden = false;
     wishSend.disabled = false;
+    wishSend.textContent = 'Gửi điều ước';
   }
   if (wishBadge) wishBadge.textContent = 'Chưa gửi';
   if (wishStamp) wishStamp.classList.remove('is-visible');
