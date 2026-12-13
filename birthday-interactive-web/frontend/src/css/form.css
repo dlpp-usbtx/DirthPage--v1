@@ -222,6 +222,16 @@
     background 0.22s ease;
 }
 
+.field__input:is(select) {
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.field__input:is(select) option {
+  color: #ece8ff;
+  background: #0b1130;
+}
+
 .field__input::placeholder {
   color: rgba(236, 232, 255, 0.32);
   font-weight: 400;

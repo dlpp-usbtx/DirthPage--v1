@@ -23,8 +23,8 @@ from models import User, Wish
 FIELD_LABELS = {
     "full_name": "Họ và tên",
     "birth_date": "Ngày sinh",
-    "nickname": "Biệt danh",
-    "secret_word": "Từ khoá bí mật",
+    "province": "Quê quán",
+    "university": "Trường đại học",
 }
 
 MATCH_THRESHOLD = 0.84
@@ -114,9 +114,9 @@ def _hint_for(field: str, user: User) -> str:
         return "Họ và tên chưa khớp hoàn toàn — bạn chú ý dấu tiếng Việt và thứ tự các từ nhé."
     if field == "birth_date":
         return "Ngày sinh chưa đúng. Gợi ý định dạng: DD/MM/YYYY."
-    if field == "nickname":
-        return user.nickname_hint or "Biệt danh này chưa chính xác lắm, thử nhớ lại xem!"
-    return user.secret_word_hint or "Từ khoá bí mật chưa đúng — hãy nghĩ về một kỷ niệm của hai người."
+    if field == "province":
+        return "Quê quán chưa khớp. Hãy chọn đúng tỉnh/thành phố trong danh sách."
+    return "Trường đại học chưa khớp. Hãy chọn đúng trường trong danh sách."
 
 
 def _score_user(user: User, payload: dict[str, str]) -> tuple[float, dict[str, float]]:

@@ -4,13 +4,16 @@
  */
 
 import { verifyIdentity, saveSession, ApiError } from './api.js';
+import { HCMC_UNIVERSITIES, populateSelect, VIETNAM_PROVINCES } from './form-options.js';
 
-const FORM_FIELDS = ['full_name', 'birth_date', 'nickname', 'secret_word'];
+const FORM_FIELDS = ['full_name', 'birth_date', 'province', 'university'];
 
 const form = document.getElementById('verify-form');
 const submitBtn = document.getElementById('verify-submit');
 const alertBox = document.getElementById('form-alert');
 const note = document.getElementById('form-note');
+populateSelect(document.getElementById('province'), VIETNAM_PROVINCES);
+populateSelect(document.getElementById('university'), HCMC_UNIVERSITIES);
 const fields = FORM_FIELDS.map((name) => ({
   name,
   input: document.getElementById(name),
@@ -107,14 +110,6 @@ function validateField(field) {
     }
   }
 
-  if (field.name === 'secret_word' && value.length < 2) {
-    return 'Từ khoá bí mật cần ít nhất 2 ký tự.';
-  }
-
-  if (field.name === 'nickname' && value.length < 1) {
-    return 'Biệt danh không được để trống.';
-  }
-
   return '';
 }
 
@@ -135,10 +130,12 @@ function validateForm() {
 /* --------------------------- Tương tác form --------------------------- */
 
 fields.forEach((field) => {
-  field.input.addEventListener('input', () => {
+  const clearErrorOnEdit = () => {
     if (field.input.classList.contains('input-error')) clearFieldError(field);
     if (!alertBox.hidden) alertBox.hidden = true;
-  });
+  };
+  field.input.addEventListener('input', clearErrorOnEdit);
+  field.input.addEventListener('change', clearErrorOnEdit);
 
   field.input.addEventListener('blur', () => {
     if (!field.input.value.trim()) return;
@@ -181,8 +178,8 @@ form.addEventListener('submit', async (event) => {
   const payload = {
     full_name: document.getElementById('full_name').value.trim(),
     birth_date: document.getElementById('birth_date').value.trim(),
-    nickname: document.getElementById('nickname').value.trim(),
-    secret_word: document.getElementById('secret_word').value.trim(),
+    province: document.getElementById('province').value.trim(),
+    university: document.getElementById('university').value.trim(),
   };
 
   setLoading(true);

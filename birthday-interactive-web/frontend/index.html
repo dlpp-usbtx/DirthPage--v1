@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/src/css/main.css" />
@@ -140,38 +140,38 @@
               <p class="field__error" id="err-birth_date" role="alert"></p>
             </div>
 
-            <div class="field" data-field="nickname">
-              <label class="field__label" for="nickname">
-                Biệt danh <span class="field__req" aria-hidden="true">*</span>
+            <div class="field" data-field="province">
+              <label class="field__label" for="province">
+                Quê quán <span class="field__req" aria-hidden="true">*</span>
               </label>
-              <input
+              <select
                 class="field__input"
-                id="nickname"
-                name="nickname"
-                type="text"
-                placeholder="Bé Mỡ"
-                aria-describedby="hint-nickname err-nickname"
+                id="province"
+                name="province"
+                aria-describedby="hint-province err-province"
                 required
-              />
-              <p class="field__hint" id="hint-nickname">Cái tên mà mình hay gọi bạn ấy.</p>
-              <p class="field__error" id="err-nickname" role="alert"></p>
+              >
+                <option value="">Chọn tỉnh/thành phố</option>
+              </select>
+              <p class="field__hint" id="hint-province">Chọn tỉnh/thành phố quê quán của bạn.</p>
+              <p class="field__error" id="err-province" role="alert"></p>
             </div>
 
-            <div class="field" data-field="secret_word">
-              <label class="field__label" for="secret_word">
-                Từ khoá bí mật <span class="field__req" aria-hidden="true">*</span>
+            <div class="field" data-field="university">
+              <label class="field__label" for="university">
+                Trường đại học <span class="field__req" aria-hidden="true">*</span>
               </label>
-              <input
+              <select
                 class="field__input"
-                id="secret_word"
-                name="secret_word"
-                type="text"
-                placeholder="Một nơi, một món ăn, một kỷ niệm…"
-                aria-describedby="hint-secret_word err-secret_word"
+                id="university"
+                name="university"
+                aria-describedby="hint-university err-university"
                 required
-              />
-              <p class="field__hint" id="hint-secret_word">Chỉ hai người mình biết thôi.</p>
-              <p class="field__error" id="err-secret_word" role="alert"></p>
+              >
+                <option value="">Chọn trường đại học tại TP.HCM</option>
+              </select>
+              <p class="field__hint" id="hint-university">Chọn trường đang học hoặc đã tốt nghiệp.</p>
+              <p class="field__error" id="err-university" role="alert"></p>
             </div>
 
             <button class="btn btn--primary btn--wide" id="verify-submit" type="submit">

@@ -7,6 +7,7 @@
 import gsap from 'gsap';
 import confetti from 'canvas-confetti';
 import owlUrl from '../assets/images/owl.svg?url';
+import samplePhotoUrl from '../assets/images/photo-01.svg?url';
 
 import {
   clearSession,
@@ -22,11 +23,17 @@ const $ = (selector) => document.querySelector(selector);
 
 const stage = $('#stage');
 const envelope = $('#envelope');
-const envelopeWrap = $('#envelope-wrap');
 const flap = $('#env-flap');
-const letter = $('.envelope__letter');
+const gesture = $('.gesture');
 const gifts = $('#gifts');
 const giftItems = gifts ? [...gifts.children] : [];
+let expandedGift = null;
+giftItems.forEach((gift) => {
+  [...gift.children].forEach((child) => {
+    child.inert = true;
+    child.setAttribute('aria-hidden', 'true');
+  });
+});
 
 const openBtn = $('#open-letter-btn');
 const gestureHint = $('#gesture-hint');
@@ -44,6 +51,7 @@ const progressCircle = $('#progress-circle');
 const nameEl = $('#celebrant-name');
 const polaroidBtn = $('#polaroid-btn');
 const polaroidImg = $('#polaroid-img');
+const polaroidFrame = $('.polaroid__frame');
 const polaroidCaption = $('#polaroid-caption');
 const cardTo = $('#card-to');
 const cardBody = $('#card-body');
@@ -117,6 +125,7 @@ function setHoldProgress(value) {
 
 function resolveAsset(url) {
   if (!url) return '';
+  if (url === '/src/assets/images/photo-01.svg') return samplePhotoUrl;
   if (/^(https?:)?\/\//i.test(url) || url.startsWith('/') || url.startsWith('data:')) return url;
   return `/${url.replace(/^\.?\//, '')}`;
 }
@@ -263,16 +272,37 @@ function fillProfile(profile) {
 
   if (profile.photo_url) {
     const source = resolveAsset(profile.photo_url);
-    if (polaroidImg) polaroidImg.src = source;
+    if (polaroidImg) {
+      polaroidImg.src = source;
+      polaroidImg.alt = `Ảnh kỷ niệm của ${displayName}`;
+      polaroidImg.hidden = false;
+    }
+    if (polaroidFrame) polaroidFrame.hidden = false;
     if (modalImg) modalImg.src = source;
+    if (polaroidBtn) polaroidBtn.disabled = false;
+  } else {
+    polaroidImg?.removeAttribute('src');
+    if (polaroidImg) polaroidImg.hidden = true;
+    if (polaroidFrame) polaroidFrame.hidden = true;
+    modalImg?.removeAttribute('src');
+    if (polaroidBtn) polaroidBtn.disabled = true;
   }
-  if (profile.photo_caption) {
-    if (polaroidCaption) polaroidCaption.textContent = profile.photo_caption;
-    if (modalCaption) modalCaption.textContent = profile.photo_caption;
-  } else if (modalCaption) {
-    modalCaption.textContent = polaroidCaption?.textContent || '';
+
+  const caption = profile.photo_caption || '';
+  if (polaroidCaption) {
+    polaroidCaption.textContent = caption;
+    polaroidCaption.hidden = !caption;
   }
+  if (modalCaption) modalCaption.textContent = caption;
 }
+
+polaroidImg?.addEventListener('error', () => {
+  if (!polaroidImg.getAttribute('src')) return;
+  polaroidImg.hidden = true;
+  if (polaroidFrame) polaroidFrame.hidden = true;
+  if (polaroidBtn) polaroidBtn.disabled = true;
+  showToast('Không tải được ảnh từ photo_url trong database. Hãy kiểm tra đường dẫn ảnh.');
+});
 
 /* ------------------------------ Mở thư ------------------------------ */
 
@@ -286,50 +316,49 @@ function openEnvelope(reason = 'button') {
   stage?.classList.add('is-open');
   gifts?.setAttribute('aria-hidden', 'false');
   setHoldProgress(1);
-  if (gestureHint) gestureHint.textContent = 'Lá thư đã mở. Ba món quà nhỏ đang chờ bạn.';
+  if (gestureHint) gestureHint.textContent = 'Lá thư đã mở. Chọn một món quà đang nhô lên nhé.';
   if (openBtn) openBtn.disabled = true;
-  if (envelopeWrap) {
+  if (gesture) {
     window.setTimeout(() => {
-      envelopeWrap.inert = true;
+      gesture.inert = true;
     }, 1400);
   }
 
   playSfx('paper');
 
+  const revealTimeline = gsap.timeline();
+  const flapDuration = flap ? (reduceMotion ? 0.01 : 1) : 0;
   if (flap) {
-    gsap.to(flap, {
+    revealTimeline.to(flap, {
       rotationX: -178,
-      duration: reduceMotion ? 0.01 : 1.05,
+      transformPerspective: 1200,
+      duration: flapDuration,
       ease: 'power3.inOut',
-    });
+    }, 0)
+      .to(flap, {
+        opacity: 0,
+        duration: reduceMotion ? 0.01 : 0.12,
+        ease: 'power1.out',
+      }, flapDuration)
+      .set(flap, { visibility: 'hidden' });
   }
-  if (letter) {
-    gsap.to(letter, {
-      yPercent: -44,
-      duration: reduceMotion ? 0.01 : 0.7,
-      ease: 'power2.out',
-      delay: reduceMotion ? 0 : 0.18,
-    });
-    gsap.to(letter, { opacity: 0, duration: 0.4, delay: reduceMotion ? 0 : 0.7 });
-  }
-
   if (giftItems.length) {
-    gsap.fromTo(
+    revealTimeline.fromTo(
       giftItems,
       { y: reduceMotion ? 0 : 80, opacity: 0, scale: reduceMotion ? 1 : 0.86 },
       {
         y: 0,
         opacity: 1,
         scale: 1,
-        duration: reduceMotion ? 0.01 : 1,
+        duration: reduceMotion ? 0.01 : 0.6,
         stagger: reduceMotion ? 0 : 0.14,
         ease: 'back.out(1.35)',
-        delay: reduceMotion ? 0 : 0.45,
-        clearProps: 'scale',
+        clearProps: 'transform,scale',
         onComplete: () => {
           if (giftItems[0]) giftItems[0].classList.add('is-settled');
         },
       },
+      flapDuration,
     );
   }
 
@@ -370,6 +399,66 @@ envelope?.addEventListener('keydown', (event) => {
   }
 });
 
+function expandGift(gift) {
+  if (!gift || expandedGift) return;
+  expandedGift = gift;
+  stage?.classList.add('has-expanded');
+  gifts?.classList.add('has-expanded');
+  gift.classList.add('is-expanded');
+  gift.setAttribute('role', 'region');
+  gift.setAttribute('aria-expanded', 'true');
+  [...gift.children].forEach((child) => {
+    child.inert = false;
+    child.removeAttribute('aria-hidden');
+  });
+  giftItems.forEach((item) => {
+    if (item !== gift) item.inert = true;
+  });
+  gift.querySelector('.gift__close')?.focus();
+}
+
+function closeExpandedGift() {
+  if (!expandedGift) return;
+  const gift = expandedGift;
+  expandedGift = null;
+  gift.classList.remove('is-expanded');
+  gift.setAttribute('role', 'button');
+  gift.setAttribute('aria-expanded', 'false');
+  [...gift.children].forEach((child) => {
+    child.inert = true;
+    child.setAttribute('aria-hidden', 'true');
+  });
+  giftItems.forEach((item) => {
+    item.inert = false;
+  });
+  gifts?.classList.remove('has-expanded');
+  stage?.classList.remove('has-expanded');
+  gift.focus({ preventScroll: true });
+}
+
+giftItems.forEach((gift) => {
+  gift.addEventListener('click', (event) => {
+    if (event.target.closest('.gift__close')) {
+      closeExpandedGift();
+      return;
+    }
+    expandGift(gift);
+  });
+  gift.addEventListener('keydown', (event) => {
+    if (event.target !== gift || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    expandGift(gift);
+  });
+  gift.querySelector('.gift__close')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    closeExpandedGift();
+  });
+});
+
+gifts?.addEventListener('click', (event) => {
+  if (expandedGift && event.target === gifts) closeExpandedGift();
+});
+
 /* ------------------------------ Cử chỉ tay ------------------------------ */
 
 function handleGestureStatus(state, message) {
@@ -408,7 +497,7 @@ function initGesture() {
 let lastFocused = null;
 
 function openModal() {
-  if (!modal) return;
+  if (!modal || !polaroidImg?.getAttribute('src')) return;
   lastFocused = document.activeElement;
   if (modalImg && polaroidImg) modalImg.src = polaroidImg.src;
   if (modalCaption && polaroidCaption) modalCaption.textContent = polaroidCaption.textContent;
@@ -424,7 +513,13 @@ function closeModal() {
   if (lastFocused instanceof HTMLElement) lastFocused.focus();
 }
 
-polaroidBtn?.addEventListener('click', openModal);
+polaroidBtn?.addEventListener('click', () => {
+  if (expandedGift !== $('#gift-photo')) {
+    expandGift($('#gift-photo'));
+    return;
+  }
+  openModal();
+});
 modalClose?.addEventListener('click', closeModal);
 modal?.addEventListener('click', (event) => {
   if (event.target instanceof HTMLElement && event.target.hasAttribute('data-close-modal')) closeModal();
@@ -553,10 +648,12 @@ function trailSparkles(duration) {
 function deliverWithOwl(content) {
   return new Promise((resolve) => {
     if (!owl || !wishPaper) {
+      closeExpandedGift();
       resolve();
       return;
     }
     if (reduceMotion) {
+      closeExpandedGift();
       setTimeout(resolve, 300);
       return;
     }
@@ -567,9 +664,9 @@ function deliverWithOwl(content) {
 
     const mini = document.createElement('div');
     mini.className = 'mini-letter';
-    const preview = content.length > 46 ? `${content.slice(0, 46)}…` : content;
-    mini.innerHTML = '';
     const text = document.createElement('span');
+    text.className = 'mini-letter__text';
+    const preview = content.length > 180 ? `${content.slice(0, 180)}…` : content;
     text.textContent = preview;
     const seal = document.createElement('span');
     seal.className = 'mini-letter__seal';
@@ -577,28 +674,39 @@ function deliverWithOwl(content) {
     mini.append(text, seal);
     mini.style.left = '0px';
     mini.style.top = '0px';
+    mini.style.width = `${paperRect.width}px`;
+    mini.style.height = `${paperRect.height}px`;
     document.body.append(mini);
 
     const startX = paperRect.left + paperRect.width / 2;
-    const startY = paperRect.top + Math.min(paperRect.height / 2, vh * 0.5);
-    const holdX = vw * 0.5;
-    const holdY = Math.max(120, vh * 0.2);
+    const startY = paperRect.top + paperRect.height / 2;
+    const owlHeight = owl.getBoundingClientRect().height;
+    const pickupX = paperRect.left + paperRect.width * 0.62;
+    const pickupY = paperRect.top - owlHeight * 0.22;
 
     gsap.set(mini, {
       x: startX,
       y: startY,
       xPercent: -50,
       yPercent: -50,
-      scale: 2.4,
+      scale: 1,
       opacity: 0,
-      rotation: -6,
+      rotation: -2,
     });
-    gsap.set(owl, { xPercent: -50, yPercent: -50, x: -140, y: vh * 0.14, opacity: 0, rotation: -8 });
+    gsap.set(owl, {
+      xPercent: -50,
+      yPercent: -50,
+      x: -owlHeight,
+      y: paperRect.top - owlHeight * 0.45,
+      opacity: 0,
+      rotation: -14,
+      scale: 0.9,
+    });
 
     const stopTrail = trailSparkles(6);
 
     const tl = gsap.timeline({
-      defaults: { ease: 'power2.inOut' },
+      defaults: { ease: 'sine.inOut' },
       onComplete: () => {
         stopTrail();
         gsap.to(owl, { opacity: 0, duration: 0.25, onComplete: () => owl.removeAttribute('style') });
@@ -607,18 +715,42 @@ function deliverWithOwl(content) {
       },
     });
 
-    tl.to(mini, { opacity: 1, duration: 0.25 }, 0)
-      .to(mini, { scale: 0.92, duration: 0.8, ease: 'power3.inOut' }, 0.05)
-      .to(mini, { x: holdX, y: holdY, rotation: 4, duration: 0.95, ease: 'power3.inOut' }, 0.1)
-      .to(owl, { opacity: 1, duration: 0.2 }, 0.55)
-      .to(owl, { x: holdX - 26, y: holdY - 62, rotation: 4, duration: 1.25, ease: 'power2.out' }, 0.6)
-      .add(() => playSfx('owl'), 1.45)
-      .to(owl, { y: holdY - 48, duration: 0.35, ease: 'sine.inOut' }, 1.75)
-      .to(mini, { x: holdX - 20, y: holdY + 8, rotation: -3, scale: 0.82, duration: 0.45 }, 1.95)
-      .to(owl, { rotation: -6, duration: 0.3 }, 2.15)
-      .to(owl, { x: vw + 180, y: -160, rotation: 12, duration: 1.6, ease: 'power2.in' }, 2.35)
-      .to(mini, { x: vw + 150, y: -110, rotation: 10, duration: 1.55, ease: 'power2.in' }, 2.45)
-      .to({}, { duration: 0.3 })
+    tl.to(owl, { opacity: 1, duration: 0.18 }, 0)
+      .to(owl, {
+        x: pickupX + owlHeight * 1.6,
+        y: pickupY - owlHeight * 0.55,
+        rotation: 7,
+        scale: 1,
+        duration: 0.8,
+        ease: 'power2.out',
+      }, 0)
+      .to(owl, {
+        x: pickupX,
+        y: pickupY,
+        rotation: -2,
+        duration: 0.58,
+        ease: 'power2.inOut',
+      }, 0.8)
+      .to(owl, { y: pickupY + 8, rotation: 2, duration: 0.22, ease: 'power3.in' }, 1.38)
+      .to(mini, { opacity: 1, duration: 0.08 }, 1.38)
+      .to(mini, {
+        x: pickupX,
+        y: pickupY + owlHeight * 0.38,
+        scale: 0.28,
+        rotation: 5,
+        duration: 0.42,
+        ease: 'back.out(1.5)',
+      }, 1.38)
+      .add(() => {
+        playSfx('owl');
+        closeExpandedGift();
+        spawnSparkle(pickupX, pickupY + owlHeight * 0.3);
+        spawnSparkle(pickupX + 16, pickupY + owlHeight * 0.2);
+      }, 1.8)
+      .to(owl, { x: pickupX + 10, y: pickupY - 42, rotation: 8, duration: 0.48, ease: 'power2.out' }, 1.8)
+      .to(mini, { x: pickupX + 10, y: pickupY + owlHeight * 0.35, rotation: 8, duration: 0.3 }, 1.8)
+      .to(owl, { x: vw + owlHeight, y: -owlHeight, rotation: 23, duration: 1.35, ease: 'power2.in' }, 2.28)
+      .to(mini, { x: vw + owlHeight * 0.8, y: -owlHeight * 0.65, rotation: 21, scale: 0.22, duration: 1.3, ease: 'power2.in' }, 2.32)
       .add(() => {
         spawnSparkle(vw * 0.82, vh * 0.16);
         spawnSparkle(vw * 0.9, vh * 0.1);
@@ -694,14 +826,22 @@ function initOpenedState() {
       opened = true;
       stage?.classList.add('is-open');
       gifts?.setAttribute('aria-hidden', 'false');
+      if (flap) {
+        gsap.set(flap, {
+          rotationX: -178,
+          transformPerspective: 1200,
+          opacity: 0,
+          visibility: 'hidden',
+        });
+      }
       giftItems.forEach((item) => {
         item.style.opacity = '1';
       });
       setHoldProgress(1);
-      if (gestureHint) gestureHint.textContent = 'Lá thư đã mở. Ba món quà nhỏ đang chờ bạn.';
+      if (gestureHint) gestureHint.textContent = 'Lá thư đã mở. Chọn một món quà đang nhô lên nhé.';
       if (openBtn) openBtn.disabled = true;
       if (cameraPanel) cameraPanel.classList.add('is-done');
-      if (envelopeWrap) envelopeWrap.inert = true;
+      if (gesture) gesture.inert = true;
       return true;
     }
   } catch {

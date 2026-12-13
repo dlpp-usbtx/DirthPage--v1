@@ -11,8 +11,8 @@ const USER_KEY = 'birthday.user_id';
 const FIELD_LABELS = {
   full_name: 'Họ và tên',
   birth_date: 'Ngày sinh',
-  nickname: 'Biệt danh',
-  secret_word: 'Từ khoá bí mật',
+  province: 'Quê quán',
+  university: 'Trường đại học',
   wish_content: 'Điều ước',
   secret_key: 'Mã quản trị',
 };

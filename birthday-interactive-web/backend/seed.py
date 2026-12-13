@@ -4,11 +4,12 @@ Ví dụ sử dụng (chạy trong thư mục backend, đã kích hoạt venv):
 
     python seed.py
     python seed.py --name "Trần Bảo Ngọc" --birth 15/08/2002 \
-        --nickname "Ngố" --secret "Hồ Gươm" --university "NEU" \
-        --province "Hà Nội" --photo https://.../anh.jpg \
+        --university "Trường Đại học Kinh tế TP.HCM" \
+        --province "Tỉnh Đồng Nai" --photo https://.../anh.jpg \
         --card-message "Chúc cậu..." --add
 
     python seed.py --list
+    python seed.py --edit 1 --university "Trường Đại học Kinh tế TP.HCM"
     python seed.py --reset      # xoá toàn bộ users + wishes rồi tạo lại mẫu
 """
 
@@ -18,6 +19,11 @@ import argparse
 import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8")
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from database import Base, SessionLocal, engine  # noqa: E402
@@ -26,8 +32,9 @@ from models import User, Wish  # noqa: E402
 DEFAULTS = {
     "full_name": "Nguyễn Văn A",
     "birth_date": "20/10/2000",
-    "university": "Đại học Bách khoa Hà Nội",
-    "province": "Đà Lạt",
+    "university": "Trường Đại học Bách khoa, ĐHQG-HCM",
+    "province": "Thành phố Hồ Chí Minh",
+    "photo_url": "/src/assets/images/photo-01.svg",
     "nickname": "Bé Mỡ",
     "secret_word": "Đà Lạt",
     "nickname_hint": "Biệt danh này chưa chính xác lắm, thử nhớ lại xem!",
@@ -54,7 +61,7 @@ def _print_users() -> None:
         for user in users:
             print(
                 f"[{user.id}] {user.full_name} | {user.birth_date} | "
-                f"biệt danh: {user.nickname} | từ khoá: {user.secret_word} | "
+                f"quê quán: {user.province} | trường: {user.university} | "
                 f"{len(user.wishes)} điều ước"
             )
     finally:
@@ -66,6 +73,7 @@ def main() -> None:
     parser.add_argument("--list", action="store_true", help="Liệt kê người nhận hiện có")
     parser.add_argument("--reset", action="store_true", help="Xoá toàn bộ dữ liệu rồi tạo lại mẫu")
     parser.add_argument("--add", action="store_true", help="Thêm người nhận mới")
+    parser.add_argument("--edit", type=int, metavar="ID", help="Cập nhật người nhận theo ID")
     parser.add_argument("--name", dest="full_name")
     parser.add_argument("--birth", dest="birth_date")
     parser.add_argument("--nickname")
@@ -91,6 +99,35 @@ def main() -> None:
             print("Đã reset database và tạo người nhận mẫu.")
             return
 
+        if args.edit is not None:
+            user = db.get(User, args.edit)
+            if user is None:
+                parser.error(f"Không tìm thấy người nhận có ID {args.edit}.")
+            editable_fields = (
+                "full_name",
+                "birth_date",
+                "nickname",
+                "secret_word",
+                "university",
+                "province",
+                "photo_url",
+                "photo_caption",
+                "card_message",
+                "card_signature",
+            )
+            changes = {
+                field: getattr(args, field)
+                for field in editable_fields
+                if getattr(args, field) is not None
+            }
+            if not changes:
+                parser.error("Hãy cung cấp ít nhất một trường cần sửa.")
+            for field, value in changes.items():
+                setattr(user, field, value)
+            db.commit()
+            print(f"Đã cập nhật người nhận #{user.id}: {user.full_name}")
+            return
+
         if args.list or not args.add:
             _print_users()
             return
@@ -101,13 +138,13 @@ def main() -> None:
         user = User(
             full_name=args.full_name or args.nickname or "Người nhận",
             birth_date=args.birth_date or DEFAULTS["birth_date"],
-            nickname=args.nickname or DEFAULTS["nickname"],
-            secret_word=args.secret_word or DEFAULTS["secret_word"],
+            nickname=args.nickname or "",
+            secret_word=args.secret_word or "",
             university=args.university or DEFAULTS["university"],
             province=args.province or DEFAULTS["province"],
             nickname_hint=DEFAULTS["nickname_hint"],
             secret_word_hint=DEFAULTS["secret_word_hint"],
-            photo_url=args.photo_url,
+            photo_url=args.photo_url or DEFAULTS["photo_url"],
             photo_caption=args.photo_caption or DEFAULTS["photo_caption"],
             card_message=args.card_message or DEFAULTS["card_message"],
             card_signature=args.card_signature or DEFAULTS["card_signature"],

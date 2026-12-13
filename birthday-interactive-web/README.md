@@ -1,6 +1,6 @@
 # Birthday Interactive Web 🎂
 
-Trang web chúc mừng sinh nhật tương tác: xác thực người nhận bằng 4 câu hỏi thân quen,
+Trang web chúc mừng sinh nhật tương tác: xác thực người nhận bằng 4 thông tin,
 mở phong bì 3D bằng **cử chỉ xòe bàn tay** trước webcam (MediaPipe Hands), nhận 3 món quà
 (ảnh kỷ niệm, thiệp chúc mừng, giấy viết điều ước) và gửi điều ước theo **cánh cú trắng**
 lên server.
@@ -13,20 +13,20 @@ Toàn bộ hiệu ứng chạy client-side, dữ liệu điều ước lưu ở 
 
 | Giai đoạn | Tính năng |
 | :--- | :--- |
-| **Xác thực** | Form 4 trường (họ tên, ngày sinh, biệt danh, từ khoá bí mật). Sai 1–2 trường → báo đúng trường kèm gợi ý; sai nhiều hơn → yêu cầu thử lại. Có rate-limit chống dò. |
+| **Xác thực** | Form 4 trường (họ tên, ngày sinh, quê quán, trường đại học). Quê quán chọn từ danh sách 34 tỉnh/thành sau sắp xếp; trường chọn trong danh sách đại học tại TP.HCM. |
 | **Trang chúc mừng** | Nền trời đêm, neon “Happy Birthday”, bóng bay, pháo giấy, phong bì 3D phát sáng. |
 | **Cử chỉ tay** | Xòe bàn tay giữ 1.5 giây **hoặc** chụm–bung ngón cái/ngón trỏ để mở thư. Có nút dự phòng nếu không có camera. |
-| **3 món quà** | Polaroid (bấm để phóng to), thiệp chúc mừng, giấy kẻ ngang viết điều ước theo phông chữ viết tay. |
+| **3 món quà** | Sau khi mở thư, ba món quà nhô ra một phần từ phong bì; bấm từng món để xem đầy đủ. |
 | **Gửi điều ước** | Niêm phong bằng con dấu, cú trắng bay vào quắp thư và bay đi, để lại vệt lấp lánh. Điều ước lưu vào database. |
 | **Trang admin** | Nhập `ADMIN_SECRET_KEY` để xem toàn bộ điều ước kèm thời gian gửi. |
 
 **Tài khoản demo** (tự tạo khi database trống):
 
 ```
-Họ và tên:      Nguyễn Văn A
-Ngày sinh:      20/10/2000
-Biệt danh:      Bé Mỡ
-Từ khoá bí mật: Đà Lạt
+Họ và tên:       Nguyễn Văn A
+Ngày sinh:       20/10/2000
+Quê quán:        Thành phố Hồ Chí Minh
+Trường đại học:  Trường Đại học Bách khoa, ĐHQG-HCM
 ```
 
 ---
@@ -75,6 +75,8 @@ birthday-interactive-web/
     ├── crud.py                   # So khớp mờ + token HMAC + truy vấn
     ├── seed.py                   # CLI thêm/sửa người nhận, reset dữ liệu
     └── .env.example
+├── Dockerfile                    # Build frontend và chạy backend cùng một dịch vụ
+└── .dockerignore
 ```
 
 ---
@@ -119,7 +121,7 @@ npm run dev
 Mở <http://localhost:5173>. Vite proxy `/api` sang `http://127.0.0.1:8000`
 (có thể đổi bằng biến `VITE_API_PROXY` khi chạy `npm run dev`).
 
-### 4.3. Chạy production trên một cổng duy nhất
+### 4.3. Chạy frontend qua backend trên một cổng duy nhất
 
 ```bash
 cd frontend && npm run build
@@ -134,26 +136,79 @@ Nếu tồn tại `frontend/dist`, FastAPI tự phục vụ luôn giao diện t�
 
 ---
 
-## 5. Tuỳ biến nội dung
+Sau khi build, Uvicorn tự phục vụ `frontend/dist` ở cổng 8000. Không cần chạy thêm Vite
+để xem website; chỉ chạy `npm run dev` khi đang phát triển giao diện và cần hot reload.
+Nếu chưa build (hoặc chưa có `frontend/dist`), backend chỉ cung cấp API.
 
-### Đổi người nhận / thông tin xác thực
+## 5. Tuỳ biến nội dung và database
+
+### Sửa người nhận trong database
+
+Database mặc định là `backend/birthday.db`. Dùng CLI quản lý từ thư mục `backend`:
+
+```bash
+python seed.py --list
+python seed.py --edit 1 --province "Tỉnh Đồng Nai" \
+  --university "Trường Đại học Kinh tế TP.HCM" \
+  --photo "/src/assets/images/photo-01.svg" \
+  --photo-caption "Một ngày đáng nhớ"
+python seed.py --add --name "Trần Bảo Ngọc" --birth 15/08/2002 \
+  --province "Tỉnh Đồng Nai" \
+  --university "Trường Đại học Kinh tế TP.HCM" \
+  --photo-caption "Một ngày đáng nhớ"
+```
+
+`--edit` chỉ cập nhật các trường truyền vào; xem ID trước bằng `--list`. Muốn sửa
+trực tiếp bằng SQL, mở SQLite bằng DB Browser for SQLite hoặc chạy:
+
+```sql
+UPDATE users
+SET province = 'Tỉnh Đồng Nai',
+    university = 'Trường Đại học Kinh tế TP.HCM',
+    photo_url = '/src/assets/images/photo-01.svg',
+    photo_caption = 'Một ngày đáng nhớ'
+WHERE id = 1;
+```
+
+Sao lưu `birthday.db` trước khi sửa/xoá dữ liệu. `python seed.py --reset` xoá toàn bộ
+người nhận và điều ước rồi tạo lại mẫu. Không dùng lệnh này trên dữ liệu thật.
+
+### Sửa danh sách lựa chọn trong form
+
+Danh sách 34 tỉnh/thành và danh sách trường đại học TP.HCM được định nghĩa trong
+[`frontend/src/js/form-options.js`](./frontend/src/js/form-options.js). Thêm/sửa tên
+trường trong `HCMC_UNIVERSITIES`; các bản ghi trong database phải dùng cùng tên để
+xác thực khớp. Danh sách là dữ liệu tĩnh trong mã nguồn, cần cập nhật thủ công khi
+tên trường hoặc đơn vị hành chính thay đổi.
+
+### Sửa người nhận / nội dung cá nhân hoá
 
 ```bash
 cd backend
 python seed.py --list
 python seed.py --reset                 # xoá hết rồi tạo lại người mẫu
 python seed.py --add --name "Trần Bảo Ngọc" --birth 15/08/2002 \
-  --nickname "Ngố" --secret "Hồ Gươm" \
+  --province "Tỉnh Đồng Nai" \
+  --university "Trường Đại học Kinh tế TP.HCM" \
   --photo "https://.../anh.jpg" \
   --photo-caption "Chiều cuối tuần ở Hồ Gươm" \
   --card-message "Chúc cậu tuổi mới..." \
   --card-signature "— Một người bạn"
 ```
 
-- `--photo` nhận URL tuyệt đối hoặc đường dẫn tĩnh (ví dụ `/assets/anh.jpg`
-  khi đã copy ảnh vào `frontend/dist/assets/`).
-- Gợi ý khi nhập sai nằm ở cột `nickname_hint` / `secret_word_hint`.
-- Có thể sửa trực tiếp trong DB hoặc thêm user bằng SQL.
+- Ảnh và caption trong trang quà được đọc từ `photo_url` và `photo_caption` của
+  bản ghi người nhận. Sửa ảnh/caption hiện có mà không xoá điều ước:
+
+  ```bash
+  python seed.py --edit 1 --photo "/src/assets/images/photo-01.svg" \
+    --photo-caption "Một ngày đáng nhớ"
+  ```
+
+- `--photo` nhận URL tuyệt đối hoặc đường dẫn tĩnh. Với ảnh riêng, đặt file vào
+  `frontend/public/images/anh.jpg` và lưu URL `/images/anh.jpg`; Vite sẽ giữ
+  nguyên đường dẫn này khi build. Ảnh mẫu trong `frontend/src/assets` được
+  bundle tự động.
+- Có thể sửa nội dung cá nhân hoá của từng bản ghi bằng `python seed.py --edit ID`.
 
 ### Đổi nhạc, tiếng cú, tiếng mở thư
 
@@ -178,8 +233,8 @@ Phong bì và hiệu ứng quà nằm trong `letter.css`.
 {
   "full_name": "Nguyễn Văn A",
   "birth_date": "20/10/2000",
-  "nickname": "Bé Mỡ",
-  "secret_word": "Đà Lạt"
+  "province": "Thành phố Hồ Chí Minh",
+  "university": "Trường Đại học Bách khoa, ĐHQG-HCM"
 }
 ```
 
@@ -216,8 +271,8 @@ Mã sai → `401`.
 
 1. Chuẩn hoá mọi trường: Unicode NFC, chữ thường, bỏ dấu câu, gộp khoảng trắng.
 2. So khớp từng trường:
-   - Họ tên / biệt danh / từ khoá: so khớp mờ bằng `difflib` (ngưỡng 0.84),
-     ưu tiên trường hợp chỉ khác khoảng trắng.
+   - Họ tên: so khớp mờ bằng `difflib` (ngưỡng 0.84), ưu tiên trường hợp chỉ khác khoảng trắng.
+   - Quê quán và trường đại học: so khớp theo lựa chọn trong danh sách.
    - Ngày sinh: chấp nhận `DD/MM/YYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`, `YYYY-MM-DD`.
 3. Chọn bản ghi có tổng điểm khớp cao nhất, đếm số trường sai:
    - `0` → cấp token HMAC (mặc định 6 giờ), lưu vào `sessionStorage`.
@@ -226,9 +281,8 @@ Mã sai → `401`.
 4. Token được ký bằng `SECRET_KEY`; mọi request gửi điều ước đều xác thực token
    nên không thể gửi hộ người khác bằng cách sửa `user_id`.
 
-> Ghi chú: bảng `users` giữ nguyên các cột `university`, `province` theo tài liệu kiến trúc
-> và bổ sung `nickname`, `secret_word` (cùng các cột gợi ý, ảnh, thiệp) để khớp luồng
-> xác thực 4 trường ở Giai đoạn 1.
+> `nickname` và `secret_word` vẫn còn trong schema để tương thích dữ liệu cũ; xác thực
+> hiện dùng `province` và `university`. `nickname` vẫn được dùng làm tên hiển thị nếu có.
 
 ---
 
@@ -241,10 +295,47 @@ Mã sai → `401`.
 - **Dự phòng:** nút “Mở thư ngay” luôn hiển thị. Camera tự tắt sau khi thư mở để tiết kiệm pin.
 - MediaPipe được tải từ CDN; nếu offline hoặc thiết bị không hỗ trợ, trang tự chuyển sang
   chế độ nút bấm và không báo lỗi khó hiểu.
+- Sau khi mở, phong bì vẫn mở; bấm một trong ba món quà đang nhô lên để xem toàn bộ.
+  Bấm nút × hoặc vùng tối bên ngoài để đóng món quà.
 
 ---
 
-## 9. Bảo mật & lưu ý triển khai
+## 9. Deploy từ GitHub
+
+GitHub lưu mã nguồn; **GitHub Pages không chạy được FastAPI hoặc database**. Để deploy
+đầy đủ, đẩy repo lên GitHub rồi kết nối repo với dịch vụ container như Render:
+
+1. Tạo repo trên GitHub và đẩy mã nguồn (không đưa `.env` hoặc `*.db` lên GitHub):
+
+   ```bash
+   git init
+   git add .
+   git commit -m "Prepare birthday app"
+   git branch -M main
+   git remote add origin https://github.com/<tai-khoan>/<ten-repo>.git
+   git push -u origin main
+   ```
+
+2. Trên Render, tạo **New Web Service** từ repo, chọn runtime **Docker** và thư mục
+   gốc `birthday-interactive-web` (Dockerfile đã có sẵn).
+3. Khai báo biến môi trường `SECRET_KEY` và `ADMIN_SECRET_KEY` bằng giá trị ngẫu nhiên
+   mạnh; đặt `AUTO_SEED=0`.
+4. Gắn persistent disk tại `/var/data`, đặt `DATABASE_URL=sqlite:////var/data/birthday.db`.
+   Nếu không gắn ổ lưu trữ bền vững, SQLite có thể mất dữ liệu khi dịch vụ được tạo lại.
+5. Sau deploy, dùng Shell của dịch vụ để thêm người nhận thật:
+
+   ```bash
+   python seed.py --add --name "Tên người nhận" --birth 20/10/2000 \
+     --province "Thành phố Hồ Chí Minh" \
+     --university "Trường Đại học Bách khoa, ĐHQG-HCM"
+   ```
+
+Mở URL HTTPS do dịch vụ cấp; frontend và API cùng một origin nên không cần cấu hình CORS
+thêm. Khi cập nhật mã, push commit mới lên GitHub để dịch vụ tự build/deploy lại. Nếu
+chỉ deploy frontend lên GitHub Pages thì cần một backend riêng, cấu hình `VITE_API_BASE`
+và vẫn phải lưu database ở backend.
+
+## 10. Bảo mật & lưu ý triển khai
 
 - Đổi `SECRET_KEY` và `ADMIN_SECRET_KEY` trong `.env` trước khi deploy.
 - Đặt `AUTO_SEED=0` khi chạy thật để không tạo người nhận mẫu.
@@ -258,20 +349,20 @@ Mã sai → `401`.
 
 ---
 
-## 10. Xử lý sự cố
+## 11. Xử lý sự cố
 
 | Hiện tượng | Cách xử lý |
 | :--- | :--- |
-| “Không kết nối được máy chủ” | Backend chưa chạy hoặc sai cổng. Kiểm tra `uvicorn` và proxy Vite. |
+| “Không kết nối được máy chủ” | Backend chưa chạy hoặc sai cổng. Kiểm tra `uvicorn` và proxy Vite khi dev. |
 | Camera không mở | Cần HTTPS/localhost và quyền camera. Dùng nút “Mở thư ngay”. |
 | Cử chỉ không nhận | Đủ sáng, đưa cả bàn tay vào khung, giữ cách camera 40–80 cm. |
-| Font viết tay không đúng | Google Fonts bị chặn; trang tự fallback sang font cursive của hệ điều hành. |
+| Font viết tay không đúng | Phần điều ước/caption dùng font viết tay có sẵn trên hệ điều hành để hỗ trợ dấu tiếng Việt, không phụ thuộc Google Fonts. |
 | Trang chúc mừng tự quay về form | Token hết hạn hoặc chưa xác thực. Nhập lại 4 trường. |
 | Muốn xem thử giao diện không cần token | Thêm `?preview=1` vào URL `celebration.html` (chỉ dùng khi phát triển). |
 
 ---
 
-## 11. Ghi chú kỹ thuật
+## 12. Ghi chú kỹ thuật
 
 - Build nhiều trang bằng `rollupOptions.input` trong `vite.config.js`.
 - Âm thanh được tổng hợp bằng Python (sine + envelope) nên không cần file bản quyền.

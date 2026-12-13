@@ -18,10 +18,14 @@ class VerifyRequest(BaseModel):
 
     full_name: str = Field(..., min_length=1, max_length=100, examples=["Nguyễn Văn A"])
     birth_date: str = Field(..., min_length=1, max_length=20, examples=["20/10/2000"])
-    nickname: str = Field(..., min_length=1, max_length=100, examples=["Bé Mỡ"])
-    secret_word: str = Field(..., min_length=1, max_length=100, examples=["Đà Lạt"])
+    province: str = Field(
+        ..., min_length=1, max_length=100, examples=["Thành phố Hồ Chí Minh"]
+    )
+    university: str = Field(
+        ..., min_length=1, max_length=100, examples=["Trường Đại học Bách khoa, ĐHQG-HCM"]
+    )
 
-    @field_validator("full_name", "birth_date", "nickname", "secret_word")
+    @field_validator("full_name", "birth_date", "province", "university")
     @classmethod
     def strip_text(cls, value: str) -> str:
         return value.strip()

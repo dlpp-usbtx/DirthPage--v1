@@ -30,7 +30,7 @@
   --font-sans: "Quicksand", "Segoe UI", system-ui, sans-serif;
   --font-serif: "Playfair Display", "Times New Roman", serif;
   --font-script: "Great Vibes", "Segoe Script", cursive;
-  --font-hand: "Caveat", "Segoe Script", cursive;
+  --font-hand: "Great Vibes", "Segoe Script", "Segoe Print", "Comic Sans MS", "Bradley Hand", sans-serif;
 
   --radius-sm: 12px;
   --radius-md: 20px;
@@ -386,7 +386,7 @@ a {
 .modal {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 110;
   display: grid;
   place-items: center;
   padding: clamp(1rem, 4vw, 2.5rem);

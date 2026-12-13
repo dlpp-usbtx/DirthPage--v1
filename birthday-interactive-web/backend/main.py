@@ -36,8 +36,9 @@ ADMIN_SECRET_KEY = os.getenv("ADMIN_SECRET_KEY", "doi-mat-khau-nay")
 DEMO_USER = {
     "full_name": "Nguyễn Văn A",
     "birth_date": "20/10/2000",
-    "university": "Đại học Bách khoa Hà Nội",
-    "province": "Đà Lạt",
+    "university": "Trường Đại học Bách khoa, ĐHQG-HCM",
+    "province": "Thành phố Hồ Chí Minh",
+    "photo_url": "/src/assets/images/photo-01.svg",
     "nickname": "Bé Mỡ",
     "secret_word": "Đà Lạt",
     "nickname_hint": "Biệt danh này chưa chính xác lắm, thử nhớ lại xem!",
